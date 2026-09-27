@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getState, importState, resetState, setState, useSiteState } from '../../store/siteStore'
 import { updateAccount, useSession } from '../auth'
 import { Button, ConfirmDialog, FormRow, FormTable, PageHeader, Postbox, useNotice, useSave } from '../components/ui'
 import { downloadFile } from '../format'
 import { PAYMENT_METHODS } from '../../lib/payments'
+import { errorText, supabase } from '../../lib/supabase'
 
 function AccountSection() {
   const user = useSession()
@@ -134,6 +135,108 @@ function ContactSection() {
           Save contact details
         </Button>
       </p>
+    </form>
+  )
+}
+
+function OrderEmailsSection() {
+  const notice = useNotice()
+  const [cfg, setCfg] = useState(null)
+  const [email, setEmail] = useState('')
+  const [enabled, setEnabled] = useState(true)
+  const [busy, setBusy] = useState('')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    supabase
+      .from('private_settings')
+      .select('value')
+      .eq('key', 'notifications')
+      .maybeSingle()
+      .then(({ data }) => {
+        const v = data?.value || {}
+        setCfg(v)
+        setEmail(v.orderEmail || '')
+        setEnabled(v.enabled !== false)
+      })
+  }, [])
+
+  const save = async (e) => {
+    e.preventDefault()
+    if (email.trim() && !/^\S+@\S+\.\S+$/.test(email.trim())) {
+      notice('Please enter a valid email address.', 'error')
+      return
+    }
+    setBusy('save')
+    const value = { ...cfg, enabled, orderEmail: email.trim() }
+    const { error } = await supabase.from('private_settings').update({ value, updated_at: new Date().toISOString() }).eq('key', 'notifications')
+    setBusy('')
+    if (error) notice(`Not saved — ${errorText(error)}.`, 'error')
+    else {
+      setCfg(value)
+      notice(enabled ? `Orders will be emailed to ${email.trim()}.` : 'Order emails are turned off.')
+    }
+  }
+
+  const sendTest = async () => {
+    setBusy('test')
+    setResult(null)
+    const { error } = await supabase.rpc('send_test_order_email')
+    if (error) {
+      setBusy('')
+      notice(`Could not send — ${errorText(error)}.`, 'error')
+      return
+    }
+    // the database sends the mail in the background; look at what came back
+    await new Promise((r) => setTimeout(r, 6000))
+    const { data } = await supabase.rpc('last_email_status')
+    setBusy('')
+    setResult(data)
+    if (data?.status === 200) notice(`Test email sent to ${email.trim()}. Check the inbox (and the spam folder).`)
+    else notice('The test email did not go out — see the message below.', 'error')
+  }
+
+  const problem = result && result.status !== 200 ? (() => {
+    try {
+      return JSON.parse(result.content).error
+    } catch {
+      return result.error || result.content || 'unknown error'
+    }
+  })() : ''
+
+  return (
+    <form onSubmit={save}>
+      <h2>Order emails</h2>
+      <p className="description">Every time a customer checks out, the order is emailed here: what they ordered, the total, their phone number and how they want to pay.</p>
+      <FormTable>
+        <FormRow label="Send orders to">
+          <input type="email" className="regular-text" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="support@cannabuddyhub.com" autoCapitalize="off" />
+        </FormRow>
+        <FormRow label="Turned on">
+          <label className="checkbox-label">
+            <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
+            Email me every new order
+          </label>
+        </FormRow>
+      </FormTable>
+      <p className="submit">
+        <Button variant="primary" type="submit" disabled={busy !== '' || !cfg}>
+          {busy === 'save' ? 'Saving…' : 'Save'}
+        </Button>{' '}
+        <Button type="button" onClick={sendTest} disabled={busy !== '' || !cfg || !email.trim()}>
+          {busy === 'test' ? 'Sending…' : 'Send test email'}
+        </Button>
+      </p>
+      {problem && (
+        <div className="notice notice-error">
+          <p>
+            <strong>The email could not be sent:</strong> {problem}
+          </p>
+          {/SMTP_PASSWORD/.test(problem) && (
+            <p>In Supabase, open <strong>Edge Functions → Secrets</strong>, add a secret named <code>SMTP_PASSWORD</code> with the password of that mailbox, then try again.</p>
+          )}
+        </div>
+      )}
     </form>
   )
 }
@@ -283,6 +386,7 @@ export default function Settings() {
     <>
       <PageHeader title="Settings" />
       <ContactSection />
+      <OrderEmailsSection />
       <PaymentsSection />
       <LocationsSection />
       <AccountSection />

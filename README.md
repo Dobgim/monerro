@@ -49,7 +49,7 @@ panel, so the main screen stays short.
 | **Hero Slides**  | The big banner photos and captions, in order                                      |
 | **Brands**       | Partner logos, in order                                                            |
 | **Announcement** | The promo strip at the top of the site, with a live preview                        |
-| **Orders**       | Every checkout order (items, customer, payment choice); mark New → Paid → Completed, message the customer on WhatsApp, export CSV |
+| **Orders**       | Every checkout order (items, customer, payment choice); also emailed to the shop; mark New → Paid → Completed, message the customer on WhatsApp, export CSV |
 | **Subscribers**  | Newsletter sign-ups; search, remove, export CSV                                    |
 | **Settings**     | Customer support phone, WhatsApp number for orders, payment methods & account details, username/password, backup & restore, reset |
 
@@ -82,6 +82,23 @@ Sign-in uses Supabase Auth, and public sign-ups are turned off. Only accounts li
 - To add another admin: create the user under **Authentication → Users** in Supabase, then run
   `insert into admins (user_id, username) select id, 'name' from auth.users where email = '…';`
 - Forgotten password: set a new one for the user under **Authentication → Users** in Supabase.
+
+### Order emails
+
+Every checkout is emailed to the shop as well as appearing under **Admin → Orders**. The email is
+sent by the database, not the browser, so it still goes out if the customer closes the page:
+
+`orders` insert → trigger `orders_notify` → edge function `order-email` → the shop's own
+Hostinger mailbox (SMTP). No third-party email service sees customer details.
+
+- Address and on/off switch: **Admin → Settings → Order emails** (stored in `private_settings`,
+  which only the admin can read). The same screen has a **Send test email** button.
+- Files: `supabase/functions/order-email/index.ts` and `supabase/order-emails.sql`.
+- Secrets live in Supabase → **Edge Functions → Secrets**: `SMTP_PASSWORD` (required),
+  plus `SMTP_USER`, `SMTP_HOST`, `SMTP_PORT`, `MAIL_TO` and `NOTIFY_KEY`. The mailbox password is
+  never in this repo. `NOTIFY_KEY` must match `private_settings.notifications.functionKey`, so
+  only the database can ask for an email to be sent.
+- Deploy a change to the function with `supabase functions deploy order-email`.
 
 ## Ordering: checkout page + WhatsApp
 
