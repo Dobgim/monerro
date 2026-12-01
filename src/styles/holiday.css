@@ -1,0 +1,96 @@
+/* ---------- Christmas decorations (src/components/holiday, shown Dec 1 – Jan 6 only) ---------- */
+
+/* falling snow overlay */
+.cb-xmas-snow {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+/* Santa hat perched on the logomark */
+.cb-xmas .site-logo .logo-link { position: relative; display: inline-block; }
+.cb-santa-hat--logo {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  margin-left: -24px;
+  transform: rotate(-14deg);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .18));
+}
+.cb-xmas-mobile-logo { position: relative; display: inline-block; }
+.cb-xmas-mobile-logo .cb-santa-hat--logo { top: -17px; margin-left: -26px; }
+
+/* little Santa caps on product cards */
+li.product.cb-xmas-card { position: relative; }
+.cb-santa-hat--card {
+  position: absolute;
+  top: -12px;
+  left: -6px;
+  z-index: 3;
+  transform: rotate(-22deg);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .2));
+  transition: transform .25s ease;
+}
+li.product.cb-xmas-card:hover .cb-santa-hat--card { transform: rotate(-12deg) translateY(-3px); }
+
+/* twinkling fairy lights along the bottom of the header */
+.cb-xmas-lights {
+  position: relative;
+  height: 28px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cb-xmas-lights ul {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0 12px;
+  list-style: none;
+  border-top: 2px solid #2e4a2a;
+}
+.cb-xmas-lights li {
+  position: relative;
+  width: 9px;
+  height: 14px;
+  margin: 6px 0 0;
+  border-radius: 50%;
+  background: var(--bulb);
+  box-shadow: 0 2px 12px 3px var(--bulb);
+  animation: cb-xmas-twinkle 2.2s ease-in-out infinite;
+}
+.cb-xmas-lights li:nth-child(even) { margin-top: 9px; }
+.cb-xmas-lights li::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 1.5px;
+  width: 6px;
+  height: 5px;
+  border-radius: 2px;
+  background: #3b3b3b;
+}
+.cb-xmas-lights li:nth-child(n + 19) { display: none; }
+@media (min-width: 700px) {
+  .cb-xmas-lights li:nth-child(n + 19) { display: block; }
+}
+@keyframes cb-xmas-twinkle {
+  0%, 100% { opacity: 1; box-shadow: 0 2px 12px 3px var(--bulb); }
+  50% { opacity: .4; box-shadow: 0 1px 3px 0 var(--bulb); }
+}
+
+/* festive red-and-green announcement strip */
+.cb-xmas .l-header .l-subheader.at_top {
+  background: linear-gradient(90deg, #a51c1c, #c62828 42%, #2e7d32 58%, #1b5e20) !important;
+}
+.cb-xmas .l-header .l-subheader.at_top .w-text,
+.cb-xmas .l-header .l-subheader.at_top a { color: #fff !important; }
+.cb-xmas-greeting { margin-right: .5em; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-xmas-lights li { animation: none; }
+}

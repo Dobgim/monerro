@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useCart } from '../../context/CartContext'
 import { productClassName, resolveButton } from '../../store/siteStore'
 import { productPath } from '../../lib/links'
+import SantaHat from '../holiday/SantaHat'
+import { IS_XMAS } from '../holiday/season'
 import { galleryOf } from '../../lib/gallery'
 
 function Amount({ value }) {
@@ -87,11 +89,12 @@ export default function ProductCard({ product, first, last, eager }) {
     }, 400)
   }
 
-  const cls = [productClassName(product), first && 'first', last && 'last', second && 'cb-has-hover-img'].filter(Boolean).join(' ')
+  const cls = [productClassName(product), first && 'first', last && 'last', second && 'cb-has-hover-img', IS_XMAS && 'cb-xmas-card'].filter(Boolean).join(' ')
   const btnCls = [button.className, state === 'loading' && 'loading', state === 'added' && 'added'].filter(Boolean).join(' ')
 
   return (
     <li className={cls}>
+      {IS_XMAS && <SantaHat className="cb-santa-hat--card" width={42} />}
       <a href={path} className="woocommerce-LoopProduct-link woocommerce-loop-product__link">
         {product.onSale && <span className="onsale">Sale!</span>}
         <img

@@ -10,6 +10,8 @@ import ProductPage from './pages/ProductPage'
 import CartPage from './pages/CartPage'
 import CheckoutPage from './pages/CheckoutPage'
 import ContentRouter from './pages/ContentRouter'
+import Snowfall from './components/holiday/Snowfall'
+import { IS_XMAS } from './components/holiday/season'
 
 // Every link on the site (menus, product cards, footer, banners) is plain markup copied from
 // the original theme. This turns clicks on links to our own pages into instant in-app
@@ -49,7 +51,8 @@ export default function App() {
   }, [pathname])
 
   return (
-    <div onClick={onClick} onSubmit={onSubmit}>
+    <div onClick={onClick} onSubmit={onSubmit} className={IS_XMAS ? 'cb-xmas' : undefined}>
+      {IS_XMAS && <Snowfall />}
       <div className="l-canvas type_wide">
         {/* keyed on the path so open menus close after navigating */}
         <Header key={pathname} />

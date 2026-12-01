@@ -1,6 +1,8 @@
 // Mobile navigation overlay content (the site's mobile-menu block)
 import BlockSearch from './BlockSearch'
 import MobileSubmenu from './MobileSubmenu'
+import SantaHat from '../holiday/SantaHat'
+import { IS_XMAS } from '../holiday/season'
 
 export default function MobileMenuContent() {
   return (
@@ -8,7 +10,10 @@ export default function MobileMenuContent() {
       <div className="wp-block-group is-layout-flow wp-container-core-group-is-layout-06258d62 wp-block-group-is-layout-flow" style={{ paddingTop: "var(--wp--preset--spacing--10)", paddingRight: "var(--wp--preset--spacing--10)", paddingBottom: "var(--wp--preset--spacing--10)", paddingLeft: "var(--wp--preset--spacing--10)" }}>
         <div className="aligncenter wp-block-site-logo">
           <a href="https://cannabuddyhub.com/" className="custom-logo-link" rel="home" aria-current="page">
-            <img width="54" height="49" src="/assets/brand/logo.svg" className="custom-logo" alt="CannaBuddyHub" loading="lazy" />
+            <span className="cb-xmas-mobile-logo">
+              <img width="54" height="49" src="/assets/brand/logo.svg" className="custom-logo" alt="CannaBuddyHub" loading="lazy" />
+              {IS_XMAS && <SantaHat className="cb-santa-hat--logo" width={44} />}
+            </span>
           </a>
         </div>
         <div className="wp-block-group is-layout-grid wp-container-core-group-is-layout-de879071 wp-block-group-is-layout-grid">

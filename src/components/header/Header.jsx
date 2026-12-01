@@ -5,6 +5,8 @@ import UpperNav from './UpperNav'
 import HeaderSearch from './HeaderSearch'
 import HeaderCart from './HeaderCart'
 import MegaNav from './MegaNav'
+import ChristmasLights from '../holiday/ChristmasLights'
+import { IS_XMAS } from '../holiday/season'
 
 // Impreza header builder layouts (from the site's $us.headerSettings):
 //   desktop/laptop  middle: [logo] ........ [upper nav + search + cart]   bottom: [mega nav]
@@ -71,6 +73,7 @@ export default function Header() {
         </>
       )}
       <div className="l-subheader for_hidden hidden" />
+      {IS_XMAS && <ChristmasLights />}
     </header>
   )
 }
